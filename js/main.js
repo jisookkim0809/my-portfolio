@@ -1,3 +1,4 @@
 initTheme();
 initNav();
 initAnimation();
+initProjects();
