@@ -369,6 +369,27 @@ main {
   animation: spin 0.8s linear infinite;
 }
 
+/* ===== 타이핑 효과 ===== */
+.hero__desc {
+  min-height: 1.7em; /* 글자가 한 글자씩 나타나도 줄 높이가 흔들리지 않게 */
+}
+
+.typing-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background-color: var(--color-primary);
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
