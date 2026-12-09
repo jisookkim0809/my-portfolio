@@ -691,3 +691,12 @@ main {
   border-color: var(--color-primary);
   color: #fff;
 }
+/* ===== 폼 전송 상태 ===== */
+.form__result.error {
+  color: var(--color-error);
+}
+
+.form__submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
