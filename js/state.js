@@ -7,5 +7,10 @@ const appState = {
   projects: {
     status: 'loading',   // 'loading' | 'success' | 'error' | 'empty'
     items: [],           // GitHub에서 받아온 저장소 목록
+    filter: '전체',      // 선택된 언어 필터
+  },
+  form: {
+    errors: { name: '', email: '', message: '' }, // 비어 있으면 "문제없음"
+    isSuccess: false,    // 제출에 성공했는가?
   },
 };
