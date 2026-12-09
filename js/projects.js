@@ -1,77 +1,95 @@
+// ===== projects.js : GitHub API 프로젝트 + 언어 필터 =====
 const GITHUB_USERNAME = 'jisookkim0809';
 const GITHUB_API_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=30`;
+const FILTER_ALL = '전체';
+const EXCLUDED_REPOS = ['python-quiz-study']; // 화면에서 숨길 저장소
 
-// ----- 1) 요소 선택 -----
 const projectsContent = document.querySelector('#projects-content');
+const projectFilter = document.querySelector('#project-filter');
 
-// ----- 2) 보안: 받아온 글자에 HTML 기호가 있어도 안전하게 바꿔준다 -----
+// 1) 글자 안전 처리 (XSS 방지)
 const escapeHtml = (text) =>
-  String(text)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+  String(text ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
 
-// ----- 3) 저장소 1개 → 카드 HTML 문자열 (템플릿 리터럴 + 구조분해 할당) -----
+// 2) 카드 하나 만들기
 const createProjectCard = (repo) => {
-  const { name, description, html_url, language, stargazers_count } = repo;
-
+  const { name, description, language, stargazers_count, html_url } = repo;
   return `
     <article class="project-card">
       <h3 class="project-card__title">${escapeHtml(name)}</h3>
       <p class="project-card__desc">${escapeHtml(description || '설명이 없습니다.')}</p>
       <div class="project-card__meta">
-        <span>${escapeHtml(language || '언어 정보 없음')}</span>
+        <span>${escapeHtml(language || '기타')}</span>
         <span>⭐ ${stargazers_count}</span>
       </div>
-      <a class="project-card__link" href="${escapeHtml(html_url)}" target="_blank" rel="noopener noreferrer">GitHub에서 보기 →</a>
+      <a class="project-card__link" href="${html_url}" target="_blank" rel="noopener noreferrer">GitHub에서 보기 →</a>
     </article>
   `;
 };
 
-// ----- 4) 화면 업데이트: 상태(status)에 따라 다른 화면을 그린다 -----
+// 3) 언어 목록 (중복 제거)
+const getLanguages = (items) => [
+  FILTER_ALL,
+  ...new Set(items.map((repo) => repo.language || '기타')),
+];
+
+// 4) 필터 버튼 그리기 (상태 → 화면)
+const renderFilter = () => {
+  const { status, items, filter } = appState.projects;
+
+  if (status !== 'success') {
+    projectFilter.innerHTML = '';
+    return;
+  }
+
+  projectFilter.innerHTML = getLanguages(items)
+    .map(
+      (lang) => `
+      <button type="button" class="filter__btn ${lang === filter ? 'active' : ''}" data-filter="${escapeHtml(lang)}">
+        ${escapeHtml(lang)}
+      </button>`
+    )
+    .join('');
+};
+
+// 5) 프로젝트 영역 그리기 (상태 → 화면)
 const renderProjects = () => {
-  const { status, items } = appState.projects;
+  const { status, items, filter } = appState.projects;
 
   if (status === 'loading') {
     projectsContent.innerHTML = `
       <div class="state-message">
         <div class="spinner" aria-hidden="true"></div>
-        <p>로딩 중...</p>
-      </div>
-    `;
-    return;
-  }
-
-  if (status === 'error') {
-    projectsContent.innerHTML = `
-      <div class="state-message state-message--error">
-        <p>프로젝트를 불러올 수 없습니다.</p>
-        <button type="button" class="btn btn--primary" id="retry-btn">다시 시도</button>
-      </div>
-    `;
-    return;
-  }
-
-  if (status === 'empty') {
+        <p>프로젝트를 불러오는 중입니다...</p>
+      </div>`;
+  } else if (status === 'error') {
     projectsContent.innerHTML = `
       <div class="state-message">
-        <p>표시할 프로젝트가 없습니다.</p>
-      </div>
-    `;
-    return;
+        <p>프로젝트를 불러오지 못했습니다.</p>
+        <button type="button" class="btn btn--primary" id="retry-btn">다시 시도</button>
+      </div>`;
+  } else if (status === 'empty') {
+    projectsContent.innerHTML = `
+      <div class="state-message"><p>표시할 프로젝트가 없습니다.</p></div>`;
+  } else {
+    const visible =
+      filter === FILTER_ALL
+        ? items
+        : items.filter((repo) => (repo.language || '기타') === filter);
+
+    projectsContent.innerHTML = `<div class="projects__grid">${visible
+      .map(createProjectCard)
+      .join('')}</div>`;
   }
 
-  // status === 'success': 배열을 map으로 카드로 바꾼 뒤 이어 붙인다
-  projectsContent.innerHTML = `
-    <div class="projects__grid">
-      ${items.map(createProjectCard).join('')}
-    </div>
-  `;
+  renderFilter();
 };
 
-// ----- 5) 데이터 불러오기 (fetch + async/await + try/catch) -----
+// 6) 데이터 가져오기
 const loadProjects = async () => {
   appState.projects.status = 'loading';
   renderProjects();
@@ -79,15 +97,17 @@ const loadProjects = async () => {
   try {
     const response = await fetch(GITHUB_API_URL);
 
-    // fetch는 403/404여도 에러를 던지지 않으므로 직접 검사한다
     if (!response.ok) {
       throw new Error(`요청 실패: ${response.status}`);
     }
 
     const repos = await response.json();
-    const ownRepos = repos.filter((repo) => !repo.fork); // 내가 직접 만든 저장소만
+    const ownRepos = repos.filter(
+      (repo) => !repo.fork && !EXCLUDED_REPOS.includes(repo.name)
+    );
 
     appState.projects.items = ownRepos;
+    appState.projects.filter = FILTER_ALL;
     appState.projects.status = ownRepos.length === 0 ? 'empty' : 'success';
   } catch (error) {
     console.error(error);
@@ -97,15 +117,23 @@ const loadProjects = async () => {
   renderProjects();
 };
 
-// ----- 6) 이벤트 연결 -----
+// 7) 이벤트 연결
 const handleProjectsClick = (event) => {
-  // 카드를 다시 그릴 때마다 버튼이 새로 만들어지므로, 바깥 상자에서 클릭을 받는다
   if (event.target.closest('#retry-btn')) {
     loadProjects();
   }
 };
 
+const handleFilterClick = (event) => {
+  const button = event.target.closest('[data-filter]');
+  if (!button) return;
+
+  appState.projects.filter = button.dataset.filter;
+  renderProjects();
+};
+
 const initProjects = () => {
   projectsContent.addEventListener('click', handleProjectsClick);
+  projectFilter.addEventListener('click', handleFilterClick);
   loadProjects();
 };
