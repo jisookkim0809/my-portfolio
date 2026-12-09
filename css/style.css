@@ -548,3 +548,15 @@ main {
     padding: var(--space-lg);
   }
 }
+/* ===== 12. 스크롤 애니메이션 ===== */
+/* JS가 동작할 때(js-enabled)만 숨겨 둔다: JS 오류가 나도 내용이 안 보이는 일을 막음 */
+.js-enabled .reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.js-enabled .reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}

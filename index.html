@@ -8,8 +8,10 @@
   <script src="js/state.js" defer></script>
   <script src="js/theme.js" defer></script>
   <script src="js/nav.js" defer></script>
+  <script src="js/animation.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
+
 <body>
 
   <header class="header" id="header">
@@ -49,7 +51,7 @@
   <main>
 
     <section class="section hero" id="hero">
-      <div class="container hero__inner">
+      <div class="container hero__inner reveal">
         <p class="hero__greeting">안녕하세요!</p>
         <h1 class="hero__title">저는 <span class="hero__name">Jisook Kim</span>입니다.</h1>
         <p class="hero__desc">웹의 동작 원리를 직접 만들며 배우는 개발자입니다.</p>
@@ -63,7 +65,7 @@
     <section class="section about" id="about">
       <div class="container">
         <h2 class="section__title">About Me</h2>
-        <div class="about__inner">
+        <div class="about__inner reveal">
           <img class="about__photo" src="images/profile.jpg" alt="Jisook Kim의 프로필 사진" width="240" height="240" />
           <div class="about__text">
             <p>안녕하세요, 웹 개발을 공부하고 있는 Jisook Kim입니다. HTML, CSS, JavaScript의 기본기를 다지는 중입니다.</p>
@@ -76,7 +78,7 @@
     <section class="section skills" id="skills">
       <div class="container">
         <h2 class="section__title">Skills</h2>
-        <div class="skills__grid">
+        <div class="skills__grid reveal">
           <article class="skill-card">
             <h3 class="skill-card__title">HTML</h3>
             <p class="skill-card__desc">시맨틱 마크업, 접근성을 고려한 폼 구성</p>
@@ -110,7 +112,7 @@
     <section class="section contact" id="contact">
       <div class="container">
         <h2 class="section__title">Contact</h2>
-        <form class="form" id="contact-form" novalidate>
+        <form class="form reveal" id="contact-form" novalidate>
           <div class="form__group">
             <label class="form__label" for="name">이름</label>
             <input class="form__input" type="text" id="name" name="name" autocomplete="name" />
@@ -134,7 +136,7 @@
         </form>
       </div>
     </section>
-
+ 
   </main>
 
   <footer class="footer">

@@ -1,2 +1,3 @@
 initTheme();
 initNav();
+initAnimation();
