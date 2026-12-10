@@ -58,7 +58,7 @@ const renderFilter = () => {
 
 // 5) 프로젝트 영역 그리기 (상태 → 화면)
 const renderProjects = () => {
-  const { status, items, filter } = appState.projects;
+   const { status, items, filter, errorMessage } = appState.projects;
 
   if (status === 'loading') {
     projectsContent.innerHTML = `
@@ -66,12 +66,15 @@ const renderProjects = () => {
         <div class="spinner" aria-hidden="true"></div>
         <p>프로젝트를 불러오는 중입니다...</p>
       </div>`;
-  } else if (status === 'error') {
+      
+   } else if (status === 'error') {
     projectsContent.innerHTML = `
       <div class="state-message">
         <p>프로젝트를 불러오지 못했습니다.</p>
+        <p>${escapeHtml(errorMessage)}</p>
         <button type="button" class="btn btn--primary" id="retry-btn">다시 시도</button>
       </div>`;
+
   } else if (status === 'empty') {
     projectsContent.innerHTML = `
       <div class="state-message"><p>표시할 프로젝트가 없습니다.</p></div>`;
@@ -109,8 +112,11 @@ const loadProjects = async () => {
     appState.projects.items = ownRepos;
     appState.projects.filter = FILTER_ALL;
     appState.projects.status = ownRepos.length === 0 ? 'empty' : 'success';
-  } catch (error) {
+    } catch (error) {
     console.error(error);
+    appState.projects.errorMessage = error.message.startsWith('요청 실패')
+      ? `${error.message} (403이면 GitHub 호출 한도 초과입니다)`
+      : '네트워크 연결을 확인해 주세요.';
     appState.projects.status = 'error';
   }
 

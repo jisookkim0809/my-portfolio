@@ -27,6 +27,14 @@ const handleHamburgerClick = () => {
   renderMenu();
 };
 
+const handleKeydown = (event) => {
+  if (event.key === 'Escape' && appState.menuOpen) {
+    appState.menuOpen = false;
+    renderMenu();
+    hamburgerBtn.focus(); // 포커스를 버튼으로 돌려줌
+  }
+};
+
 const handleNavLinkClick = () => {
   appState.menuOpen = false; // 메뉴 항목을 누르면 메뉴를 닫는다
   renderMenu();
@@ -49,6 +57,7 @@ const initNav = () => {
   scrollTopBtn.addEventListener('click', handleScrollTopClick);
   navLinks.forEach((link) => link.addEventListener('click', handleNavLinkClick));
   window.addEventListener('scroll', handleScroll);
-
+  document.addEventListener('keydown', handleKeydown);
+  
   handleScroll(); // 새로고침했을 때 이미 스크롤된 위치일 수 있으므로 한 번 실행
 };

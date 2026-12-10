@@ -34,4 +34,9 @@ const initTheme = () => {
   appState.theme = getInitialTheme();
   renderTheme();
   themeToggleBtn.addEventListener('click', handleThemeToggle);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+  if (localStorage.getItem(THEME_KEY)) return; // 직접 고른 값이 있으면 그대로 둠
+  appState.theme = event.matches ? 'dark' : 'light';
+  renderTheme();
+  });
 };
