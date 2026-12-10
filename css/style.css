@@ -738,55 +738,92 @@ body::before {
   background-color: var(--surface-alt);
 }
 
-/* ===== 움직이는 배경: 사진이 천천히 확대되고 흐름 ===== */
+/* ===== 움직이는 배경 ===== */
+:root {
+  --bg-drift-duration: 12s;  /* 라이트: 구름이 빠르게 흐르는 느낌 */
+  --bg-drift-scale: 1.18;
+  --bg-drift-shift: -6%;
+}
+
+[data-theme="dark"] {
+  --bg-drift-duration: 40s;  /* 다크: 느리고 차분하게 */
+  --bg-drift-scale: 1.08;
+  --bg-drift-shift: -1%;
+}
+
 @keyframes bg-drift {
   from {
     transform: scale(1.05) translate3d(0, 0, 0);
   }
   to {
-    transform: scale(1.18) translate3d(-2%, -2%, 0);
+    transform: scale(var(--bg-drift-scale)) translate3d(var(--bg-drift-shift), -2%, 0);
   }
 }
 
 body::before {
-  animation: bg-drift 30s ease-in-out infinite alternate;
+  animation: bg-drift var(--bg-drift-duration) ease-in-out infinite alternate;
   will-change: transform;
 }
 
-/* 움직임이 불편한 사용자(OS의 "동작 줄이기" 설정)에게는 멈춘 배경을 보여준다 */
-@media (prefers-reduced-motion: reduce) {
-  body::before {
-    animation: none;
+/* 다크 모드: 도시 조명이 반짝이는 효과 */
+@keyframes sparkle {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 1;
   }
 }
 
-/* 다크 모드 전용: 별이 반짝이는 효과 */
-@keyframes twinkle {
-  from {
-    opacity: 0.2;
-  }
-  to {
-    opacity: 0.9;
-  }
-}
-
-[data-theme="dark"] body::after {
+[data-theme="dark"] body::after,
+html[data-theme="dark"]::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image:
-    radial-gradient(1.5px 1.5px at 20% 15%, #fff, transparent),
-    radial-gradient(1px 1px at 70% 10%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 45% 25%, #fff, transparent),
-    radial-gradient(1px 1px at 88% 30%, #fff, transparent),
-    radial-gradient(1px 1px at 8% 35%, #fff, transparent);
-  animation: twinkle 4s ease-in-out infinite alternate;
+  mix-blend-mode: screen;
 }
 
+[data-theme="dark"] body::after {
+  background-image:
+    radial-gradient(4px 4px at 6% 57%, #fff, transparent),
+    radial-gradient(3px 3px at 6% 74%, #cfe8ff, transparent),
+    radial-gradient(2.5px 2.5px at 15% 80%, #fff, transparent),
+    radial-gradient(3px 3px at 24% 70%, #cfe8ff, transparent),
+    radial-gradient(2px 2px at 33% 84%, #fff, transparent),
+    radial-gradient(3px 3px at 47% 76%, #cfe8ff, transparent),
+    radial-gradient(2.5px 2.5px at 58% 72%, #fff, transparent),
+    radial-gradient(3px 3px at 69% 82%, #cfe8ff, transparent),
+    radial-gradient(2px 2px at 81% 78%, #fff, transparent),
+    radial-gradient(3px 3px at 92% 85%, #cfe8ff, transparent);
+  animation:
+    sparkle 3s ease-in-out infinite,
+    bg-drift var(--bg-drift-duration) ease-in-out infinite alternate;
+}
+
+html[data-theme="dark"]::after {
+  background-image:
+    radial-gradient(3px 3px at 10% 66%, #cfe8ff, transparent),
+    radial-gradient(2.5px 2.5px at 20% 88%, #fff, transparent),
+    radial-gradient(3px 3px at 29% 78%, #cfe8ff, transparent),
+    radial-gradient(2px 2px at 38% 72%, #fff, transparent),
+    radial-gradient(3px 3px at 52% 86%, #cfe8ff, transparent),
+    radial-gradient(2.5px 2.5px at 63% 68%, #fff, transparent),
+    radial-gradient(3px 3px at 74% 74%, #cfe8ff, transparent),
+    radial-gradient(2px 2px at 86% 70%, #fff, transparent),
+    radial-gradient(3px 3px at 96% 76%, #cfe8ff, transparent);
+  animation:
+    sparkle 4.5s ease-in-out 1.2s infinite,
+    bg-drift var(--bg-drift-duration) ease-in-out infinite alternate;
+}
+
+/* 움직임이 불편한 사용자(OS의 "동작 줄이기" 설정)에게는 멈춘 배경을 보여준다 */
 @media (prefers-reduced-motion: reduce) {
-  [data-theme="dark"] body::after {
+  body::before,
+  [data-theme="dark"] body::after,
+  html[data-theme="dark"]::after {
     animation: none;
   }
 }
