@@ -99,7 +99,29 @@ const renderProjects = () => {
   renderFilter();
 };
 
-// 6) 데이터 가져오기 (내 계정 + 다른 계정 저장소를 함께)
+// 6) 데이터 가져오기 (내 계정 + 다른 계정 저장소, 30분 동안 저장해서 재사용)
+const CACHE_KEY = 'portfolio-projects';
+const CACHE_TTL = 30 * 60 * 1000; // 30분
+
+const readCache = (allowOld = false) => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CACHE_KEY));
+    if (!saved) return null;
+    const isFresh = Date.now() - saved.time < CACHE_TTL;
+    return isFresh || allowOld ? saved.items : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeCache = (items) => {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), items }));
+  } catch {
+    // 저장에 실패해도 화면은 정상 동작하므로 무시한다
+  }
+};
+
 const fetchJson = async (url) => {
   const response = await fetch(url);
 
@@ -110,44 +132,64 @@ const fetchJson = async (url) => {
   return response.json();
 };
 
+const fetchProjectItems = async () => {
+  // 내 저장소 목록은 꼭 필요하므로 실패하면 에러로 처리한다
+  const repos = await fetchJson(GITHUB_API_URL);
+  const ownRepos = repos.filter(
+    (repo) => !repo.fork && !EXCLUDED_REPOS.includes(repo.name)
+  );
+
+  // 다른 계정 저장소는 일부가 실패해도 나머지는 보여준다
+  const extraResults = await Promise.allSettled(
+    EXTRA_REPOS.map((fullName) =>
+      fetchJson(`https://api.github.com/repos/${fullName}`)
+    )
+  );
+  const extraRepos = extraResults
+    .filter((result) => result.status === 'fulfilled')
+    .map((result) => result.value);
+
+  // 중복 제거 후 최근 업데이트 순으로 정렬
+  const merged = [...ownRepos, ...extraRepos].filter(
+    (repo, index, list) => list.findIndex((r) => r.id === repo.id) === index
+  );
+  merged.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+
+  return merged;
+};
+
+const showProjects = (items) => {
+  appState.projects.items = items;
+  appState.projects.filter = FILTER_ALL;
+  appState.projects.status = items.length === 0 ? 'empty' : 'success';
+};
+
 const loadProjects = async () => {
   appState.projects.status = 'loading';
   renderProjects();
 
   try {
-    // 내 저장소 목록은 꼭 필요하므로 실패하면 에러 화면으로 간다
-    const repos = await fetchJson(GITHUB_API_URL);
-    const ownRepos = repos.filter(
-      (repo) => !repo.fork && !EXCLUDED_REPOS.includes(repo.name)
-    );
+    let items = readCache();
 
-    // 다른 계정 저장소는 일부가 실패해도 나머지는 보여준다
-    const extraResults = await Promise.allSettled(
-      EXTRA_REPOS.map((fullName) =>
-        fetchJson(`https://api.github.com/repos/${fullName}`)
-      )
-    );
-    const extraRepos = extraResults
-      .filter((result) => result.status === 'fulfilled')
-      .map((result) => result.value);
+    if (!items) {
+      items = await fetchProjectItems();
+      writeCache(items);
+    }
 
-    // 중복 제거 (같은 id는 한 번만)
-    const merged = [...ownRepos, ...extraRepos].filter(
-      (repo, index, list) => list.findIndex((r) => r.id === repo.id) === index
-    );
-
-    // 최근 업데이트 순으로 정렬
-    merged.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
-
-    appState.projects.items = merged;
-    appState.projects.filter = FILTER_ALL;
-    appState.projects.status = merged.length === 0 ? 'empty' : 'success';
+    showProjects(items);
   } catch (error) {
     console.error(error);
-    appState.projects.errorMessage = error.message.startsWith('요청 실패')
-      ? `${error.message} (403이면 GitHub 호출 한도 초과입니다)`
-      : '네트워크 연결을 확인해 주세요.';
-    appState.projects.status = 'error';
+    const oldItems = readCache(true);
+
+    if (oldItems) {
+      // 호출 한도에 걸려도 저장된 목록이 있으면 그것을 보여준다
+      showProjects(oldItems);
+    } else {
+      appState.projects.errorMessage = error.message.startsWith('요청 실패')
+        ? `${error.message} (403이면 GitHub 호출 한도 초과입니다)`
+        : '네트워크 연결을 확인해 주세요.';
+      appState.projects.status = 'error';
+    }
   }
 
   renderProjects();
