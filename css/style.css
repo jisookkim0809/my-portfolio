@@ -700,3 +700,40 @@ main {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* ===== 배경 이미지 (라이트/다크 모드별) ===== */
+:root {
+  --bg-image: url("../images/bg-light.jpg");
+  --bg-overlay: rgba(255, 255, 255, 0.4);      /* 글자가 잘 보이도록 덮는 막 */
+  --surface-bg: rgba(255, 255, 255, 0.85);     /* 헤더, 푸터 */
+  --surface-alt: rgba(241, 245, 249, 0.85);    /* Skills, Contact 영역 */
+}
+
+[data-theme="dark"] {
+  --bg-image: url("../images/bg-dark.jpg");
+  --bg-overlay: rgba(15, 23, 42, 0.45);
+  --surface-bg: rgba(15, 23, 42, 0.85);
+  --surface-alt: rgba(30, 41, 59, 0.85);
+}
+
+/* 배경 이미지는 화면에 고정한 뒤 맨 뒤에 깐다 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(var(--bg-overlay), var(--bg-overlay)),
+    var(--bg-image) center / cover no-repeat;
+}
+
+/* 이미지가 비치도록 단색 배경을 반투명으로 바꾼다 */
+.header.scrolled,
+.footer {
+  background-color: var(--surface-bg);
+  backdrop-filter: blur(8px);
+}
+
+.skills,
+.contact {
+  background-color: var(--surface-alt);
+}

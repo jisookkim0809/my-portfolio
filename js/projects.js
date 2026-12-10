@@ -4,6 +4,13 @@ const GITHUB_API_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?so
 const FILTER_ALL = '전체';
 const EXCLUDED_REPOS = ['python-quiz-study']; // 화면에서 숨길 저장소
 
+// 다른 계정의 저장소를 추가로 보여주고 싶을 때 ('계정이름/저장소이름')
+const EXTRA_REPOS = [
+  'kimjisook-1052/fx-buddy-backend',
+  'kimjisook-1052/fx-buddy-frontend',
+  'kimjisook-1052/travel-planner',
+  'kimjisook-1052/gecko-note',
+];
 const projectsContent = document.querySelector('#projects-content');
 const projectFilter = document.querySelector('#project-filter');
 
@@ -66,7 +73,7 @@ const renderProjects = () => {
         <div class="spinner" aria-hidden="true"></div>
         <p>프로젝트를 불러오는 중입니다...</p>
       </div>`;
-      
+
    } else if (status === 'error') {
     projectsContent.innerHTML = `
       <div class="state-message">
