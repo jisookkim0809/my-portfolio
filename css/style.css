@@ -785,21 +785,41 @@ html[data-theme="dark"]::after {
   pointer-events: none;
   mix-blend-mode: screen;
 }
-
 [data-theme="dark"] body::after {
   background-image:
-    radial-gradient(4px 4px at 6% 57%, #fff, transparent),
-    radial-gradient(3px 3px at 6% 74%, #cfe8ff, transparent),
-    radial-gradient(2.5px 2.5px at 15% 80%, #fff, transparent),
-    radial-gradient(3px 3px at 24% 70%, #cfe8ff, transparent),
-    radial-gradient(2px 2px at 33% 84%, #fff, transparent),
-    radial-gradient(3px 3px at 47% 76%, #cfe8ff, transparent),
-    radial-gradient(2.5px 2.5px at 58% 72%, #fff, transparent),
-    radial-gradient(3px 3px at 69% 82%, #cfe8ff, transparent),
-    radial-gradient(2px 2px at 81% 78%, #fff, transparent),
-    radial-gradient(3px 3px at 92% 85%, #cfe8ff, transparent);
+    radial-gradient(7px 7px at 6% 57%, #fff, transparent),
+    radial-gradient(5px 5px at 6% 74%, #cfe8ff, transparent),
+    radial-gradient(4px 4px at 15% 80%, #fff, transparent),
+    radial-gradient(5px 5px at 24% 70%, #cfe8ff, transparent),
+    radial-gradient(3px 3px at 33% 84%, #fff, transparent),
+    radial-gradient(5px 5px at 47% 76%, #cfe8ff, transparent),
+    radial-gradient(4px 4px at 58% 72%, #fff, transparent),
+    radial-gradient(5px 5px at 69% 82%, #cfe8ff, transparent),
+    radial-gradient(3px 3px at 81% 78%, #fff, transparent),
+    radial-gradient(5px 5px at 92% 85%, #cfe8ff, transparent);
   animation:
-    sparkle 3s ease-in-out infinite,
+    sparkle 1.8s ease-in-out infinite,
+    bg-drift var(--bg-drift-duration) ease-in-out infinite alternate;
+}
+
+html[data-theme="dark"]::after {
+  background-image:
+    radial-gradient(5px 5px at 10% 66%, #cfe8ff, transparent),
+    radial-gradient(4px 4px at 20% 88%, #fff, transparent),
+    radial-gradient(5px 5px at 29% 78%, #cfe8ff, transparent),
+    radial-gradient(3px 3px at 38% 72%, #fff, transparent),
+    radial-gradient(5px 5px at 52% 86%, #cfe8ff, transparent),
+    radial-gradient(4px 4px at 63% 68%, #fff, transparent),
+    radial-gradient(5px 5px at 74% 74%, #cfe8ff, transparent),
+    radial-gradient(3px 3px at 86% 70%, #fff, transparent),
+    radial-gradient(5px 5px at 96% 76%, #cfe8ff, transparent);
+  animation:
+    sparkle 2.7s ease-in-out 0.8s infinite,
+    bg-drift var(--bg-drift-duration) ease-in-out infinite alternate;
+}
+
+  animation:
+    sparkle 1.8s ease-in-out infinite,
     bg-drift var(--bg-drift-duration) ease-in-out infinite alternate;
 }
 
@@ -815,7 +835,7 @@ html[data-theme="dark"]::after {
     radial-gradient(2px 2px at 86% 70%, #fff, transparent),
     radial-gradient(3px 3px at 96% 76%, #cfe8ff, transparent);
   animation:
-    sparkle 4.5s ease-in-out 1.2s infinite,
+    sparkle 2.7s ease-in-out 0.8s infinite,
     bg-drift var(--bg-drift-duration) ease-in-out infinite alternate;
 }
 
