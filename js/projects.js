@@ -99,27 +99,50 @@ const renderProjects = () => {
   renderFilter();
 };
 
-// 6) 데이터 가져오기
+// 6) 데이터 가져오기 (내 계정 + 다른 계정 저장소를 함께)
+const fetchJson = async (url) => {
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`요청 실패: ${response.status}`);
+  }
+
+  return response.json();
+};
+
 const loadProjects = async () => {
   appState.projects.status = 'loading';
   renderProjects();
 
   try {
-    const response = await fetch(GITHUB_API_URL);
-
-    if (!response.ok) {
-      throw new Error(`요청 실패: ${response.status}`);
-    }
-
-    const repos = await response.json();
+    // 내 저장소 목록은 꼭 필요하므로 실패하면 에러 화면으로 간다
+    const repos = await fetchJson(GITHUB_API_URL);
     const ownRepos = repos.filter(
       (repo) => !repo.fork && !EXCLUDED_REPOS.includes(repo.name)
     );
 
-    appState.projects.items = ownRepos;
+    // 다른 계정 저장소는 일부가 실패해도 나머지는 보여준다
+    const extraResults = await Promise.allSettled(
+      EXTRA_REPOS.map((fullName) =>
+        fetchJson(`https://api.github.com/repos/${fullName}`)
+      )
+    );
+    const extraRepos = extraResults
+      .filter((result) => result.status === 'fulfilled')
+      .map((result) => result.value);
+
+    // 중복 제거 (같은 id는 한 번만)
+    const merged = [...ownRepos, ...extraRepos].filter(
+      (repo, index, list) => list.findIndex((r) => r.id === repo.id) === index
+    );
+
+    // 최근 업데이트 순으로 정렬
+    merged.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+
+    appState.projects.items = merged;
     appState.projects.filter = FILTER_ALL;
-    appState.projects.status = ownRepos.length === 0 ? 'empty' : 'success';
-    } catch (error) {
+    appState.projects.status = merged.length === 0 ? 'empty' : 'success';
+  } catch (error) {
     console.error(error);
     appState.projects.errorMessage = error.message.startsWith('요청 실패')
       ? `${error.message} (403이면 GitHub 호출 한도 초과입니다)`

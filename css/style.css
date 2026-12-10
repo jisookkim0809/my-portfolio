@@ -740,9 +740,9 @@ body::before {
 
 /* ===== 움직이는 배경 ===== */
 :root {
-  --bg-drift-duration: 12s;  /* 라이트: 구름이 빠르게 흐르는 느낌 */
-  --bg-drift-scale: 1.18;
-  --bg-drift-shift: -6%;
+  --bg-drift-duration: 8s;  /* 라이트: 구름이 빠르게 흐르는 느낌 */
+  --bg-drift-scale: 1.25;
+  --bg-drift-shift: -9%;
 }
 
 [data-theme="dark"] {
